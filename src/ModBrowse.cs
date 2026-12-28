@@ -36,12 +36,12 @@ public class ModBrowse
 
         if (modName == "-")
         {
-            if (ModUpdateByName.LastUpdatedSteamId == null)
+            if (ModUtils.LastUpdatedSteamId == null)
             {
                 return $"No mods have been updated using {ModUpdateByName.CommandName}";
             }
 
-            steamId = ModUpdateByName.LastUpdatedSteamId.Value;
+            steamId = ModUtils.LastUpdatedSteamId.Value;
         }
         //Check for steam ID
         else if (!ulong.TryParse(modName, out steamId))

@@ -7,9 +7,15 @@ using System.Threading.Tasks;
 
 namespace QM_UpdateWorkshopByName
 {
-    internal class ModUtils
+    internal static class ModUtils
     {
-        private static UserMods UserMods => Plugin.GameState.Get<UserMods>();
+        /// <summary>
+        /// The last mod's steam ID that was updated.
+        /// Used for the default of mod_browse if no arguments are provided.
+        /// </summary>
+        public static ulong? LastUpdatedSteamId { get; set; } = null;
+
+        public static UserMods UserMods => Plugin.GameState.Get<UserMods>();
 
         /// <summary>
         /// Returns a list of mod names with the command's name prefixed.
