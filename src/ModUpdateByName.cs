@@ -70,24 +70,7 @@ namespace QM_UpdateWorkshopByName
 
         public static List<string> FetchAutocompleteOptions(string command, string[] tokens)
         {
-            var modsFilter = UserMods.Values.AsQueryable();
-
-            string nameQuery = null;
-
-            if (tokens.Length != 0 && !string.IsNullOrWhiteSpace(tokens[0]))
-            {
-                nameQuery = tokens[0].Trim();
-
-                modsFilter = modsFilter.Where(x => x.UniqueModName
-                    .IndexOf(nameQuery, System.StringComparison.OrdinalIgnoreCase) != -1);
-            }
-
-            List<string> results = modsFilter
-                .Select(x => $"{CommandName} {x.UniqueModName}")
-            .ToList();
-
-            return results;
-
+            return ModUtils.FetchAutocompleteOptionsFromConsole(command, tokens);
         }
 
         public static bool IsAvailable()
