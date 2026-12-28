@@ -9,9 +9,19 @@ using UnityEngine;
 
 namespace QM_UpdateWorkshopByName
 {
+    /// <summary>
+    /// Updates a mod's tags on Steam given a mod's name.  Does not update the mod itself.
+    /// 
+    /// Avoids users from receiving an unnecessary mod update as well as preventing Steam from throttling updates
+    /// to otherwise unchanged mods.
+    /// Supports autocomplete.
+    /// </summary>
     [ConsoleCommand(new string[] { CommandName, "mut" })]
     public class UpdateModTags
     {
+        /// <summary>
+        /// Callback for the steam update.
+        /// </summary>
         private static readonly CallResult<SubmitItemUpdateResult_t> SubmitItemUpdateResult =
             CallResult<SubmitItemUpdateResult_t>.Create(OnSubmitItemUpdate);
 
@@ -49,7 +59,6 @@ namespace QM_UpdateWorkshopByName
             try
             {
                 (bool success, string message) = UpdateSteamWorkshopTags(modName);
-                //(bool success, string message) result = UpdateSteamWorkshopTags(tokens);
 
                 if (success) ModUtils.LastUpdatedSteamId = mod.SteamItemId;
 
