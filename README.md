@@ -1,26 +1,38 @@
-# Quasimorph Update Workshop By Name and Browse Commands
+# Quasimorph Update Workshop By Name, Tags Only, and Browse Commands
 
 ![thumbnail icon](media/thumbnail.png)
 
 Adds the following commands:
 
-`mod_updateworkshopitem <name>`: Updates a mod by name instead of by id and path.
-`mod_browse <name>`: Opens a browser to a mod by name.
-`mod_browse <Steam ID>`: Opens a browser to a mod by Steam ID
-`mod_browse -`: Opens a browser to the last mod that was updated with the `mod_updateworkshopitem` command.
 
+|Command|Alias|Description|
+|--|--|--|
+|mun|`mod_updateworkshopitem <name>`| Updates a mod by name instead of by id and path. Supports Autocomplete|
+|mut|`mod_updatetags <name>`| Updates only the tags of a mod given the name. Supports Autocomplete  |
+|mb|`mod_browse <name>`| Opens a browser to a mod by name.|
+|mb|`mod_browse <Steam ID>`| Opens a browser to a mod by Steam ID|
+|mb|`mod_browse -`| Opens a browser to the last mod that was updated with the update commands.|
 
 Usage:
 
 ```
 mod_updatebyname foo_mod
+mun foo_mod
+mod_updatetags foo_mod
+mut foo_mod
 mod_browse foo_mod
 mod_browse 3378744839
 mod_browse -
 ```
 
+# Update By Name (mod_updatebyname)
 Behind the scenes, the `mod_updateworkshopitem` command invokes the game's `mod_updateworkshopitem` command, passing in the parameters for the selected mod.
 Always updates the thumbnail.
+
+# Update Tags (mod_updatetags)
+Updates Steam with the mod's current tags without uploading the mod or the thumbnail.
+This allows the user to change the mod's tags without the user getting unnecessary downloads as a "new version".  Also should prevent being throttled from updating the tags of many mods.
+
 
 # Auto Complete
 List all mods by unique name by entering the command name and tab.
@@ -36,12 +48,5 @@ Thanks!
 # Source Code
 Source code is available on GitHub at https://github.com/NBKRedSpy/QM_UpdateWorkshopByName
 
-# Change Log
-
-## 1.2.0
-* Version 0.8.6 compatibility.
-* Added mb, mun aliases
-* Add - argument for mod_browse
-
-## 1.1.0
-* Added browse by Steam ID.
+# Change Log:
+https://github.com/NBKRedSpy/QM_UpdateWorkshopByName/blob/main/CHANGELOG.md

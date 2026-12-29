@@ -27,6 +27,21 @@ namespace QM_UpdateWorkshopByName
             return $"[Alias: mut] Updates *only* a mod's tags on Steam.  Does not update the mod itself.";
         }
 
+        public static List<string> FetchAutocompleteOptions(string command, string[] tokens)
+        {
+            return ModUtils.FetchAutocompleteOptionsFromConsole(CommandName, tokens);
+        }
+
+        public static bool IsAvailable()
+        {
+            return true;
+        }
+
+        public static bool ShowInHelpAndAutocomplete()
+        {
+            return true;
+        }
+
         public string Execute(string[] tokens)
         {
 
@@ -139,21 +154,5 @@ namespace QM_UpdateWorkshopByName
 
         }
 
-       
-
-        public static List<string> FetchAutocompleteOptions(string command, string[] tokens)
-        {
-            return ModUtils.FetchAutocompleteOptionsFromConsole(CommandName, tokens);
-        }
-
-        public static bool IsAvailable()
-        {
-            return true;
-        }
-
-        public static bool ShowInHelpAndAutocomplete()
-        {
-            return true;
-        }
     }
 }
