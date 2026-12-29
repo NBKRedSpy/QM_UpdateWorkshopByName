@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Resources;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace QM_UpdateWorkshopByName
@@ -19,21 +20,11 @@ namespace QM_UpdateWorkshopByName
     [ConsoleCommand(new string[] { CommandName, "mut" })]
     public class UpdateModTags
     {
-        /// <summary>
-        /// Callback for the steam update.
-        /// </summary>
-        private static readonly CallResult<SubmitItemUpdateResult_t> SubmitItemUpdateResult =
-            CallResult<SubmitItemUpdateResult_t>.Create(OnSubmitItemUpdate);
-
-        public const string CommandName = "mod_UpdateTags";
+        public const string CommandName = "mod_updatetags";
 
         public static string Help(string command, bool verbose)
         {
-            return $"Alias: mut. Updates a mod's tags on Steam.  Does not update the mod itself.";
-        }
-
-        public UpdateModTags()
-        {
+            return $"[Alias: mut] Updates *only* a mod's tags on Steam.  Does not update the mod itself.";
         }
 
         public string Execute(string[] tokens)
@@ -65,11 +56,13 @@ namespace QM_UpdateWorkshopByName
                 return message;
 
             }
-            catch (System.Exception)
+            catch (System.Exception ex)
             {
-                throw;
+                string errorMessage = $"An error occurred while attempting to update the Steam Workshop tags for mod '{modName}'.";     
+                Plugin.Logger.LogError(errorMessage, ex);
+
+                return errorMessage;
             }
-            
         }
 
         private static (bool success, string message) UpdateSteamWorkshopTags(string modName)
@@ -114,24 +107,51 @@ namespace QM_UpdateWorkshopByName
                 return (false, "Failed to submit the Steam Workshop item update.");
             }
 
-            SubmitItemUpdateResult.Set(call);
-            return (true, $"Submitted tag update for Workshop item {mod.SteamItemId}.");
+            //Fire and forget
+            var _ = LogSubmitItemUpdateResultAsync(call);
+            return (true, $"Steam Workshop tags update submitted for item {mod.SteamItemId}.  Awaiting confirmation from Steam API.");
+
+
+            //Task<(bool success, string message)> task = LogSubmitItemUpdateResultAsync(call);
+            //return task.Result;
+
+            //if (!success)
+            //{
+            //    return (false, "Steam Workshop API tag update timed out.");
+            //}
+
+            //return task.Result; 
+
         }
 
-        private static void OnSubmitItemUpdate(SubmitItemUpdateResult_t result, bool ioFailure)
+        /// <summary>
+        /// Submits the Steam Tag update as an async call instead of the API's callback code.
+        /// </summary>
+        /// <param name="call"></param>
+        /// <returns></returns>
+        private static async Task<(bool success, string message)> LogSubmitItemUpdateResultAsync(SteamAPICall_t call)
         {
+            var completion = new TaskCompletionSource<(SubmitItemUpdateResult_t result, bool ioFailure)>();
+            var callResult = CallResult<SubmitItemUpdateResult_t>.Create((callbackResult, callbackIoFailure) =>
+            {
+                completion.TrySetResult((callbackResult, callbackIoFailure));
+            });
+            callResult.Set(call);
+
+            var (result, ioFailure) = await completion.Task;
+            GC.KeepAlive(callResult);
+
             if (ioFailure || result.m_eResult != EResult.k_EResultOK)
             {
-                Plugin.Logger.LogError($"Steam Workshop tag update failed: {result.m_eResult} (I/O failure: {ioFailure}).");
-                return;
+                return (false, $"Steam Workshop tag update failed: {result.m_eResult} (I/O failure: {ioFailure}).");
             }
 
-            Plugin.Logger.Log($"Steam Workshop tags updated for item {result.m_nPublishedFileId}.");
+            return (true, $"Steam Workshop tags updated for item {result.m_nPublishedFileId}.");
         }
 
         public static List<string> FetchAutocompleteOptions(string command, string[] tokens)
         {
-            return new List<string>();
+            return ModUtils.FetchAutocompleteOptionsFromConsole(CommandName, tokens);
         }
 
         public static bool IsAvailable()

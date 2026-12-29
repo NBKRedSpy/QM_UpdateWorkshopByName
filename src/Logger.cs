@@ -42,9 +42,13 @@ namespace QM_UpdateWorkshopByName
             Debug.LogWarning($"[{LogPrefix}] {message}");
         }
 
-        public void LogError(string message)
+        public void LogError(string message, Exception ex = null)
         {
             Debug.LogError($"[{LogPrefix}] {message}");
+            if (ex != null)
+            {
+                Debug.LogException(ex);
+            }
         }
 
         public void LogException(Exception ex)

@@ -60,7 +60,7 @@ namespace QM_UpdateWorkshopByName
 
         public static List<string> FetchAutocompleteOptions(string command, string[] tokens)
         {
-            return ModUtils.FetchAutocompleteOptionsFromConsole(command, tokens);
+            return ModUtils.FetchAutocompleteOptionsFromConsole(CommandName, tokens);
         }
 
         public static bool IsAvailable()
