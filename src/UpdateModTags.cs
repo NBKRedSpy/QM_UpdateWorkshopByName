@@ -80,7 +80,8 @@ namespace QM_UpdateWorkshopByName
         }
 
         /// <summary>
-        /// Calls the Steam API to update the tags for the given mod.  Returns a tuple indicating success and a message.
+        /// Calls the Steam API to update the tags for the given mod.  
+        /// Returns immediately.  On success, will send a confirmation message to the dev console once the Steam API callback is received.
         /// </summary>
         /// <param name="mod">The user mod to update tags for.</param>
         /// <returns>A tuple indicating success and a message.</returns>
@@ -101,53 +102,72 @@ namespace QM_UpdateWorkshopByName
                 return (false, "Failed to set the Steam Workshop item tags.");
             }
 
-            var call = SteamUGC.SubmitItemUpdate(updateHandle, "Added tags: 1.1, Quality of Life");
+            var call = SteamUGC.SubmitItemUpdate(updateHandle, $"Updating tags: {string.Join(", ", tags)}");
+
             if (call == SteamAPICall_t.Invalid)
             {
                 return (false, "Failed to submit the Steam Workshop item update.");
             }
 
-            //Fire and forget
-            var _ = LogSubmitItemUpdateResultAsync(call);
-            return (true, $"Steam Workshop tags update submitted for item {mod.SteamItemId}.  Awaiting confirmation from Steam API.");
-
-
-            //Task<(bool success, string message)> task = LogSubmitItemUpdateResultAsync(call);
-            //return task.Result;
-
-            //if (!success)
-            //{
-            //    return (false, "Steam Workshop API tag update timed out.");
-            //}
-
-            //return task.Result; 
-
-        }
-
-        /// <summary>
-        /// Submits the Steam Tag update as an async call instead of the API's callback code.
-        /// </summary>
-        /// <param name="call"></param>
-        /// <returns></returns>
-        private static async Task<(bool success, string message)> LogSubmitItemUpdateResultAsync(SteamAPICall_t call)
-        {
-            var completion = new TaskCompletionSource<(SubmitItemUpdateResult_t result, bool ioFailure)>();
-            var callResult = CallResult<SubmitItemUpdateResult_t>.Create((callbackResult, callbackIoFailure) =>
-            {
-                completion.TrySetResult((callbackResult, callbackIoFailure));
-            });
+            //Fire and forget.  The console doesn't support async and blocks the thread.
+            var callResult = CallResult<SubmitItemUpdateResult_t>.Create(OnSteamUpdateCallComplete);
             callResult.Set(call);
 
-            var (result, ioFailure) = await completion.Task;
-            GC.KeepAlive(callResult);
+            return (true, $"Steam Workshop tags update submitted for item {mod.SteamItemId} with tags '{string.Join(",", mod.SteamTags)}'." +
+                $"\nAwaiting confirmation from Steam API.");
+        }
+
+
+        /// <summary>
+        /// Updates the dev console directly with the result of the tag update request.
+        /// </summary>
+        /// <param name="result"></param>
+        /// <param name="ioFailure"></param>
+        private static void OnSteamUpdateCallComplete(SubmitItemUpdateResult_t result, bool ioFailure)
+        {
+            DevConsole devConsole = UI.Get<DevConsole>();
 
             if (ioFailure || result.m_eResult != EResult.k_EResultOK)
             {
-                return (false, $"Steam Workshop tag update failed: {result.m_eResult} (I/O failure: {ioFailure}).");
+                devConsole.AppendOutput($"Steam Workshop tag update failed: {result.m_eResult} (I/O failure: {ioFailure}).");
             }
 
-            return (true, $"Steam Workshop tags updated for item {result.m_nPublishedFileId}.");
+            string modName = ModUtils.UserMods.Values.FirstOrDefault(x => x.SteamItemId == result.m_nPublishedFileId.m_PublishedFileId)
+                ?.UniqueModName ?? $"Unknown Mod. ID: {result.m_nPublishedFileId}";
+
+            devConsole.AppendOutput($"Steam Workshop tags updated for mod {modName}.");
+
         }
+
+        ///// <summary>
+        ///// Submits the Steam Tag update as an async call instead of the API's callback code.
+        ///// </summary>
+        ///// <param name="call"></param>
+        ///// <returns></returns>
+        //private static async Task<(bool success, string message)> LogSubmitItemUpdateResultAsync(SteamAPICall_t call)
+        //{
+        //    var completion = new TaskCompletionSource<(SubmitItemUpdateResult_t result, bool ioFailure)>();
+        //    var callResult = CallResult<SubmitItemUpdateResult_t>.Create((callbackResult, callbackIoFailure) =>
+        //    {
+        //        completion.TrySetResult((callbackResult, callbackIoFailure));
+
+        //        UI.Get<DevConsole>().AppendOutput($"Steam Workshop tag update callback received: Result={callbackResult.m_eResult}, I/O Failure={callbackIoFailure}");
+        //    });
+        //    callResult.Set(call);
+
+        //    var (result, ioFailure) = await completion.Task;
+
+
+        //    //Todo - not sure what this is for.
+        //    //GC.KeepAlive(callResult);
+
+        //    if (ioFailure || result.m_eResult != EResult.k_EResultOK)
+        //    {
+        //        return (false, $"Steam Workshop tag update failed: {result.m_eResult} (I/O failure: {ioFailure}).");
+        //    }
+
+        //    return (true, $"Steam Workshop tags updated for item {result.m_nPublishedFileId}.");
+        //}
 
         public static List<string> FetchAutocompleteOptions(string command, string[] tokens)
         {
