@@ -1,23 +1,78 @@
-[h1]Quasimorph Update Workshop By Name and Browse Commands[/h1]
+[h1]Quasimorph Update Workshop By Name, Tags Only, and Browse Commands[/h1]
 
 
 Adds the following commands:
-
-[i]mod_updateworkshopitem <name>[/i]: Updates a mod by name instead of by id and path.
-[i]mod_browse <name>[/i]: Opens a browser to a mod by name.
-[i]mod_browse <Steam ID>[/i]: Opens a browser to a mod by Steam ID
-[i]mod_browse -[/i]: Opens a browser to the last mod that was updated with the [i]mod_updateworkshopitem[/i] command.
+[table]
+[tr]
+[td]Command
+[/td]
+[td]Alias
+[/td]
+[td]Description
+[/td]
+[/tr]
+[tr]
+[td][i]mod_updateworkshopitem <name>[/i]
+[/td]
+[td]mun
+[/td]
+[td]Updates a mod by name instead of by id and path. Supports Autocomplete
+[/td]
+[/tr]
+[tr]
+[td][i]mod_updatetags <name>[/i]
+[/td]
+[td]mut
+[/td]
+[td]Updates only the tags of a mod given the name. Supports Autocomplete
+[/td]
+[/tr]
+[tr]
+[td][i]mod_browse <name>[/i]
+[/td]
+[td]mb
+[/td]
+[td]Opens a browser to a mod by name.
+[/td]
+[/tr]
+[tr]
+[td][i]mod_browse <Steam ID>[/i]
+[/td]
+[td]mb
+[/td]
+[td]Opens a browser to a mod by Steam ID
+[/td]
+[/tr]
+[tr]
+[td][i]mod_browse -[/i]
+[/td]
+[td]mb
+[/td]
+[td]Opens a browser to the last mod that was updated with the update commands.
+[/td]
+[/tr]
+[/table]
 
 Usage:
 [code]
 mod_updatebyname foo_mod
+mun foo_mod
+mod_updatetags foo_mod
+mut foo_mod
 mod_browse foo_mod
 mod_browse 3378744839
 mod_browse -
 [/code]
 
+[h1]Update By Name (mod_updatebyname)[/h1]
+
 Behind the scenes, the [i]mod_updateworkshopitem[/i] command invokes the game's [i]mod_updateworkshopitem[/i] command, passing in the parameters for the selected mod.
 Always updates the thumbnail.
+
+[h1]Update Tags (mod_updatetags)[/h1]
+
+Updates Steam with the mod's current tags without uploading the mod or the thumbnail.
+This allows the user to change the mod's tags without the user getting unnecessary downloads as a "new version".  Also should prevent being throttled from updating the tags of many mods.
 
 [h1]Auto Complete[/h1]
 
@@ -36,16 +91,6 @@ Thanks!
 
 Source code is available on GitHub at https://github.com/NBKRedSpy/QM_UpdateWorkshopByName
 
-[h1]Change Log[/h1]
+[h1]Change Log:[/h1]
 
-[h2]1.2.0[/h2]
-[list]
-[*]Version 0.8.6 compatibility.
-[*]Added mb, mun aliases
-[*]Add - argument for mod_browse
-[/list]
-
-[h2]1.1.0[/h2]
-[list]
-[*]Added browse by Steam ID.
-[/list]
+https://github.com/NBKRedSpy/QM_UpdateWorkshopByName/blob/main/CHANGELOG.md

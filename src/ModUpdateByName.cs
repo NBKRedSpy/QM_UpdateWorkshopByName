@@ -10,16 +10,7 @@ namespace QM_UpdateWorkshopByName
     [ConsoleCommand(new string[] { CommandName, "mun" })]
     public class ModUpdateByName
     {
-
-        private static UserMods UserMods { get; set; }
-
         public const string CommandName = "mod_updatebyname";
-
-        /// <summary>
-        /// The last mod's steam ID that was updated.
-        /// Used for the default of mod_browse if no arguments are provided.
-        /// </summary>
-        public static ulong? LastUpdatedSteamId { get; private set; } = null;
 
         public static string Help(string command, bool verbose)
         {
@@ -28,7 +19,6 @@ namespace QM_UpdateWorkshopByName
 
         static ModUpdateByName()
         {
-            UserMods = Plugin.GameState.Get<UserMods>();
         }
 
         public string Execute(string[] tokens)
@@ -41,7 +31,7 @@ namespace QM_UpdateWorkshopByName
             }
 
             //Find the mod
-            UserMod mod = UserMods.Values.FirstOrDefault(x => string.Compare(x.UniqueModName, modName, true) == 0);
+            UserMod mod = ModUtils.UserMods.Values.FirstOrDefault(x => string.Compare(x.UniqueModName, modName, true) == 0);
 
             if (mod == null)
             {
@@ -56,38 +46,21 @@ namespace QM_UpdateWorkshopByName
                 string result = workshopCommand.Execute(new string[] {
                     mod.SteamItemId.ToString(), mod.ContentPath, "true" });
 
-                LastUpdatedSteamId = mod.SteamItemId;
+                ModUtils.LastUpdatedSteamId = mod.SteamItemId;
 
                 return result;
 
             }
             catch (System.Exception)
             {
-                LastUpdatedSteamId = null;
+                ModUtils.LastUpdatedSteamId = null;
                 throw;
             }
         }
 
         public static List<string> FetchAutocompleteOptions(string command, string[] tokens)
         {
-            var modsFilter = UserMods.Values.AsQueryable();
-
-            string nameQuery = null;
-
-            if (tokens.Length != 0 && !string.IsNullOrWhiteSpace(tokens[0]))
-            {
-                nameQuery = tokens[0].Trim();
-
-                modsFilter = modsFilter.Where(x => x.UniqueModName
-                    .IndexOf(nameQuery, System.StringComparison.OrdinalIgnoreCase) != -1);
-            }
-
-            List<string> results = modsFilter
-                .Select(x => $"{CommandName} {x.UniqueModName}")
-            .ToList();
-
-            return results;
-
+            return ModUtils.FetchAutocompleteOptionsFromConsole(CommandName, tokens);
         }
 
         public static bool IsAvailable()
